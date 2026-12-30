@@ -44,9 +44,12 @@ li .txt{padding:0;text-align:left}li.edl{width:100%;white-space:normal}.ed{width
 .data select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;background:var(--bg);font-size:16px}.data select[hidden]{display:none}
 .data:focus-within{outline:2px solid var(--ink);border-radius:12px}
 #login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;gap:16px;text-align:center;padding:24px}#login[hidden]{display:none}#login button{background:var(--ink);color:var(--bg);border-radius:24px;padding:14px 24px}
+#espera{position:fixed;inset:0;z-index:15;background:#000;color:#b9c9d3;overflow:auto;display:grid;place-content:safe center;justify-items:center;padding:24px;cursor:pointer}#espera[hidden]{display:none}
+#eh{font:600 clamp(64px,18vw,180px) var(--f)}#ed{font:italic 500 28px var(--tf)}#el{max-height:none;margin-top:24px;max-width:90vw}#el li{white-space:normal;width:auto}
 </style></head><body>
 <div id="login"><h1>Meu Planner</h1><button id="entrar" hidden>Entrar com Google</button><p id="lm" role="status">Carregando…</p></div>
-<header><div class="tit"><h1 id="h"></h1><div class="data"><div class="sub" id="sub"></div><input type="date" id="dt" aria-label="Escolher o dia" hidden><select id="sel" aria-label="Escolher período" hidden></select></div></div><nav id="nav"></nav><button id="mais" aria-label="Mais opções">⋮</button><div id="menu" hidden><button data-menu="Hábitos">Hábitos</button><button data-menu="Backup">Backup</button><button id="est">Estilo</button><button id="sair">Sair</button></div></header>
+<div id="espera" hidden><div id="ec" style="text-align:center"><div id="eh"></div><div id="ed"></div></div><ul id="el"></ul><small>Toque para voltar</small></div>
+<header><div class="tit"><h1 id="h"></h1><div class="data"><div class="sub" id="sub"></div><input type="date" id="dt" aria-label="Escolher o dia" hidden><select id="sel" aria-label="Escolher período" hidden></select></div></div><nav id="nav"></nav><button id="mais" aria-label="Mais opções">⋮</button><div id="menu" hidden><button data-menu="Hábitos">Hábitos</button><button data-menu="Backup">Backup</button><button id="est">Estilo</button><button id="espB">Modo espera</button><button id="cheia">Tela cheia</button><button id="sair">Sair</button></div></header>
 <div class="bar"><button data-go="-1" aria-label="Anterior">‹</button><button data-go="0">Hoje</button><button data-go="1" aria-label="Próximo">›</button></div>
 <div id="cfg">
 <select id="cor" aria-label="Cores"><option value="#f8f8f8,#dde6ea,#0f4461,#fff">Azul</option><option value="#fbf7f8,#f1dde3,#6b2740,#fff">Rosé</option><option value="#f6f8f5,#dce7da,#264a34,#fff">Verde</option><option value="#f8f7fc,#e4e0f3,#382d6b,#fff">Lavanda</option><option value="#0e1c26,#1b3242,#e3eef4,#0e1c26">Escuro</option></select>
@@ -159,5 +162,18 @@ parar=onSnapshot(base,{includeMetadataChanges:true},q=>{itens={};q.docs.forEach(
 $('#aviso').textContent=q.metadata.hasPendingWrites?'Aguardando internet para sincronizar…':'';render()},()=>$('#aviso').textContent='Sem acesso aos dados. Confira se o Firestore foi criado e as regras publicadas.')});
 $('#entrar').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$('#lm').textContent='Não consegui entrar ('+e.code+').');
 $('#sair').onclick=()=>signOut(auth);
+let trava=null;
+const cheia=()=>document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.catch(()=>{});
+async function acordada(){try{trava=await navigator.wakeLock.request('screen');if($('#espera').hidden)trava.release()}catch(e){trava=null}}
+function relogio(){if($('#espera').hidden)return;const n=new Date(),k='d:'+ymd(n);
+$('#eh').textContent=n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+$('#ed').textContent=n.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+$('#el').innerHTML=lista(k).map(([,i])=>`<li class="${feito(i,k)?'ok':''}"><span>${feito(i,k)?'✓':'○'} ${i.h?'<b>'+esc(i.h)+'</b> | ':''}${esc(i.t)}</span></li>`).join('')||'<li>Nada para hoje.</li>';
+$('#ec').style.transform=`translate(${(n.getMinutes()%5-2)*6}px,${(n.getMinutes()%3-1)*6}px)`}
+$('#espB').onclick=()=>{$('#espera').hidden=false;relogio();cheia();acordada()};
+$('#espera').onclick=()=>{$('#espera').hidden=true;trava?.release();trava=null};
+$('#cheia').onclick=()=>document.fullscreenElement?document.exitFullscreen():cheia();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#espera').hidden){relogio();acordada()}});
+setInterval(relogio,1000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
