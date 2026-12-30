@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meu Planner</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f4461"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Planner pessoal em português com visões diária, semanal, mensal e anual. Permite adicionar atividades, marcar como concluídas, repetir rotinas e trocar cores e fontes.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,700&family=Quicksand:wght@400;600&family=Lora&family=Nunito&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f8f8;--card:#dde6ea;--ink:#0f4461;--box:#fff;--tf:'Cormorant Garamond',serif;--f:'Quicksand',sans-serif;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px var(--f)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;padding:0 16px}
+.tit{background:var(--card);border-radius:0 0 48px 48px;padding:12px 32px;text-align:center;flex:1 1 260px;max-width:380px}
+h1{margin:0;font:italic 700 clamp(30px,6vw,46px) var(--tf)}.sub{font:italic 500 26px var(--tf)}
+nav{display:flex;gap:8px;flex:2 1 300px}nav button{flex:1;background:var(--card);border-radius:0 0 32px 32px;padding:20px 4px 14px;font:italic 700 clamp(17px,3.5vw,26px) var(--tf)}
+nav .on{background:var(--ink);color:var(--bg)}
+.bar[hidden]{display:none}.bar{display:flex;gap:6px;padding:12px 16px;align-items:center;flex-wrap:wrap}
+.bar button,.bar select,.add button,.add input,.add select{background:var(--card);border-radius:20px;padding:7px 12px;border:0}
+.bar .r{margin-left:auto}
+#cfg{display:none;padding:0 16px 8px;gap:8px;flex-wrap:wrap}#cfg.on{display:flex}#cfg select{background:var(--card);border:0;border-radius:12px;padding:8px}
+main{padding:0 16px 24px;display:grid;gap:12px}
+.semana{grid-template-columns:repeat(7,minmax(150px,1fr));overflow-x:auto}
+.ano{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.card{background:var(--card);border-radius:28px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px}
+h2{margin:0;text-align:center;font:italic 700 24px var(--tf)}h2 button{font:inherit}
+.hoje{outline:2px solid var(--ink)}
+ul{list-style:none;margin:0;padding:0 0 6px;overflow:auto;max-height:260px}
+.diario ul{max-height:60vh}.semana ul{height:50vh;max-height:none}
+li{display:flex;gap:8px;align-items:center;white-space:nowrap;width:max-content;min-width:100%;padding:5px 0}
+li input{width:20px;height:20px;accent-color:var(--ink);flex:none;background:var(--box)}
+li.ok span{text-decoration:line-through;opacity:.55}li .x{margin-left:auto;opacity:.6;padding:0 6px}
+.add{display:flex;gap:6px;flex-wrap:wrap}.add .t{flex:1 1 90px;min-width:0;background:var(--box)}
+.cal{grid-template-columns:repeat(7,1fr);gap:4px}.dia{background:var(--card);border-radius:10px;padding:4px;min-height:64px;text-align:left;overflow:hidden;min-width:0}
+.dia small{display:block;font-size:11px;white-space:nowrap;overflow:hidden}.dia .ok{text-decoration:line-through;opacity:.55}.cal>b{text-align:center;font-size:13px}
+#aviso{padding:0 16px;font-size:13px}
+header{position:relative;padding-right:52px}#mais{position:absolute;right:6px;top:8px;font-size:30px;font-weight:700;padding:4px 14px}
+#menu{position:absolute;right:8px;top:56px;z-index:5;background:var(--card);border-radius:16px;padding:6px;box-shadow:0 4px 16px #0004;display:grid}#menu[hidden]{display:none}#menu button{text-align:left;padding:10px 20px}
+.tabs,.dots{display:flex;gap:6px;flex-wrap:wrap}.tabs button,.dots button,.card>button,.card input[type=file]{background:var(--box);border-radius:18px;padding:8px 12px}
+.tabs .on,.dots .on{background:var(--ink);color:var(--bg)}.hab p{margin:0}textarea{width:100%;height:120px;background:var(--box);color:var(--ink)}
+.ed select{background:var(--box)}
+li .txt{padding:0;text-align:left}li.edl{width:100%;white-space:normal}.ed{width:100%}.ed input{background:var(--box)}.ed button{background:var(--box)}
+.data{position:relative}.data input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.data input[hidden]{display:none}
+.data input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.data select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;background:var(--bg);font-size:16px}.data select[hidden]{display:none}
+.data:focus-within{outline:2px solid var(--ink);border-radius:12px}
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;gap:16px;text-align:center;padding:24px}#login[hidden]{display:none}#login button{background:var(--ink);color:var(--bg);border-radius:24px;padding:14px 24px}
+</style></head><body>
+<div id="login"><h1>Meu Planner</h1><button id="entrar" hidden>Entrar com Google</button><p id="lm" role="status">Carregando…</p></div>
+<header><div class="tit"><h1 id="h"></h1><div class="data"><div class="sub" id="sub"></div><input type="date" id="dt" aria-label="Escolher o dia" hidden><select id="sel" aria-label="Escolher período" hidden></select></div></div><nav id="nav"></nav><button id="mais" aria-label="Mais opções">⋮</button><div id="menu" hidden><button data-menu="Hábitos">Hábitos</button><button data-menu="Backup">Backup</button><button id="est">Estilo</button><button id="sair">Sair</button></div></header>
+<div class="bar"><button data-go="-1" aria-label="Anterior">‹</button><button data-go="0">Hoje</button><button data-go="1" aria-label="Próximo">›</button></div>
+<div id="cfg">
+<select id="cor" aria-label="Cores"><option value="#f8f8f8,#dde6ea,#0f4461,#fff">Azul</option><option value="#fbf7f8,#f1dde3,#6b2740,#fff">Rosé</option><option value="#f6f8f5,#dce7da,#264a34,#fff">Verde</option><option value="#f8f7fc,#e4e0f3,#382d6b,#fff">Lavanda</option><option value="#0e1c26,#1b3242,#e3eef4,#0e1c26">Escuro</option></select>
+<select id="fonte" aria-label="Fontes"><option value="'Cormorant Garamond',serif|'Quicksand',sans-serif">Elegante</option><option value="'Lora',serif|'Lora',serif">Clássica</option><option value="'Nunito',sans-serif|'Nunito',sans-serif">Simples</option><option value="'Caveat',cursive|'Nunito',sans-serif">Manuscrita</option></select>
+</div>
+<div id="aviso" role="status">Carregando…</div>
+<main id="m"></main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js';
+const app=initializeApp({apiKey:"AIzaSyCkzcC1kqSDdeKJsXIGmzLUOWQvRcRm6RE",authDomain:"planner2027-32d4c.firebaseapp.com",projectId:"planner2027-32d4c",storageBucket:"planner2027-32d4c.firebasestorage.app",messagingSenderId:"783133824296",appId:"1:783133824296:web:f01245444459e83d39ec1d"});
+const auth=getAuth(app),banco=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const $=s=>document.querySelector(s),M='Janeiro,Fevereiro,Março,Abril,Maio,Junho,Julho,Agosto,Setembro,Outubro,Novembro,Dezembro'.split(','),S='Segunda,Terça,Quarta,Quinta,Sexta,Sábado,Domingo'.split(',');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+let view='Diário',ref=new Date(),hoje=ymd(ref),itens={},col=null,pronto=false,draft={},apagar=null,edit=null,tab='e',msg='',dl=null;
+const CATS=[['','Tipo: automático'],['e','Estudo'],['a','Atividade física'],['n','Outro']];
+const catDe=i=>i.cat||(/estud|leitura|\bler\b|pós|curso|aula|quest[õo]/i.test(i.t)?'e':/academia|trein|muscula|beach|t[eê]nis|tennis|caminhad|corr(er|ida)|cardio|pilates|yoga|nata[çc]|pedal/i.test(i.t)?'a':'n');
+const selCat=v=>`<select name="cat" aria-label="Tipo">${CATS.map(([x,n])=>`<option value="${x}" ${(v||'')==x?'selected':''}>${n}</option>`).join('')}</select>`;
+const semana=()=>{const s=seg(ref);return S.map((n,x)=>[n,ymd(new Date(s.getFullYear(),s.getMonth(),s.getDate()+x))])};
+function habitos(){let h=`<div class="tabs">${[['e','Estudo'],['a','Atividade física'],['m','Meus hábitos']].map(([v,n])=>`<button data-tab="${v}" class="${tab==v?'on':''}">${n}</button>`).join('')}</div>`;
+const sem=semana().map(x=>x[1]),mes=ymd(ref).slice(0,7),br=d=>d.slice(8)+'/'+d.slice(5,7);
+if(tab=='m'){h+=Object.entries(itens).filter(([,i])=>i.k=='hab').sort((a,b)=>a[1].c-b[1].c).map(([id,i])=>{const f=i.feitos||[];return `<section class="card"><h2>${esc(i.t)}</h2><div class="dots">${semana().map(([n,d])=>`<button data-hab="${esc(id)}" data-dia="${d}" class="${f.includes(d)?'on':''}" aria-pressed="${f.includes(d)}">${n.slice(0,3)} ${br(d)}</button>`).join('')}</div><p>Semana: ${f.filter(d=>sem.includes(d)).length} de 7. Mês: ${f.filter(d=>d.startsWith(mes)).length}</p><button data-del="${esc(id)}">${apagar==id?'Confirmar: apagar hábito':'Apagar hábito'}</button></section>`}).join('');
+return h+`<section class="card"><form class="add" data-k="hab"><input class="t" name="t" placeholder="Novo hábito (ex.: beber água)" value="${esc((draft.hab||{}).t)}" required><button>+</button></form></section>`}
+const L=[];Object.values(itens).forEach(i=>{if(i.k=='hab'||catDe(i)!=tab)return;(i.k=='r'?i.feitos||[]:i.ok&&i.k[0]=='d'?[i.k.slice(2)]:[]).forEach(d=>L.push([d,i.t]))});
+L.sort();const M2=L.filter(x=>x[0].startsWith(mes));
+return h+`<section class="card"><h2>Semana: ${L.filter(x=>sem.includes(x[0])).length}. Mês: ${M2.length}</h2><ul>${M2.map(([d,t])=>`<li><b>${br(d)}</b> ${esc(t)}</li>`).join('')||'<li>Nada concluído neste mês.</li>'}</ul></section>`}
+const copia=()=>JSON.stringify({app:'planner',itens});
+function backup(){return `<section class="card"><h2>Guardar uma cópia</h2>${dl?'<button id="bx">Baixar backup</button>':`<p>Copie o texto abaixo e salve em um arquivo .json.</p><textarea readonly>${esc(copia())}</textarea>`}</section><section class="card"><h2>Restaurar</h2><p>Escolha um arquivo de backup. Itens iguais serão substituídos pela versão do arquivo; nada é apagado.</p><input type="file" id="imp" accept=".json,application/json"><p role="status">${esc(msg)}</p></section><section class="card"><h2>Outros aparelhos</h2><p>${col?'Entre com a mesma conta Google no aplicativo: os dados aparecem sozinhos.':'Aqui os dados ficam só neste aparelho. Use o backup para levar a outro.'}</p></section>`}
+async function restaurar(file){try{const j=JSON.parse(await file.text());const L=Object.entries(j.itens).filter(([id,v])=>/^[\w-]{1,60}$/.test(id)&&v&&typeof v.k=='string'&&typeof v.t=='string'&&(v.feitos===undefined||Array.isArray(v.feitos)));
+if(!L.length)throw 0;msg='Restaurando…';render();for(const [id,v] of L){itens[id]=v;if(col)col.doc(id).set(v).catch(falha)}if(!col)ls('planner',JSON.stringify(itens));msg=L.length+' itens restaurados.'}catch(e){msg='Não consegui restaurar. Confira se é um arquivo de backup do planner e tente de novo.'}render()}
+function linhaEd(k){const d=draft.edit||{};return `<li class="edl"><form class="add ed" data-k="edit">${k[0]=='d'?`<input type="time" name="h" value="${esc(d.h)}" aria-label="Horário">`:''}<input class="t" name="t" value="${esc(d.t)}" aria-label="Atividade" required>${k[0]=='d'?`<select name="rep" aria-label="Repetir">${[['','Não repetir'],['u','Dias úteis'],['t','Todo dia']].map(([v,n])=>`<option value="${v}" ${(d.rep||'')==v?'selected':''}>${n}</option>`).join('')}</select>`+selCat(d.cat):''}<button>Salvar</button><button type="button" data-cancel>Cancelar</button></form></li>`}
+const seg=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7);
+function semNum(d){const t=seg(d);t.setDate(t.getDate()+3);return 1+Math.floor((t-new Date(t.getFullYear(),0,1))/6048e5)}
+function lista(k){const dia=k[0]=='d'?k.slice(2):null,w=dia&&new Date(dia+'T12:00').getDay();
+return Object.entries(itens).filter(([,i])=>i.k==k||dia&&i.k=='r'&&dia>=i.de&&(i.rep=='t'||w>0&&w<6)).sort((a,b)=>(a[1].h||'99').localeCompare(b[1].h||'99')||a[1].c-b[1].c)}
+const feito=(i,k)=>i.k=='r'?(i.feitos||[]).includes(k.slice(2)):!!i.ok;
+function caixa(k,titulo,cls=''){const d=draft[k]||{};return `<section class="card ${cls}"><h2>${titulo}</h2><ul data-s="${k}">${lista(k).map(([id,i])=>edit==id+'|'+k?linhaEd(k):`<li class="${feito(i,k)?'ok':''}"><input type="checkbox" data-id="${esc(id)}" data-k="${k}" ${feito(i,k)?'checked':''} aria-label="Concluir"><button class="txt" data-ed="${esc(id)}" data-k="${k}" title="Editar"><span>${i.h?'<b>'+esc(i.h)+'</b> | ':''}${esc(i.t)}${i.k=='r'?' ↻':''}</span></button><button class="x" data-del="${esc(id)}">${apagar==id?'apagar?':'×'}</button></li>`).join('')}</ul>
+<form class="add" data-k="${k}">${k[0]=='d'?`<input type="time" name="h" value="${d.h||''}" aria-label="Horário">`:''}<input class="t" name="t" placeholder="Nova atividade" value="${esc(d.t)}" required>${view=='Diário'?`<select name="rep" aria-label="Repetir">${[['','Não repetir'],['u','Dias úteis'],['t','Todo dia']].map(([v,n])=>`<option value="${v}" ${d.rep==v?'selected':''}>${n}</option>`).join('')}</select>`+selCat(d.cat):''}<button>+</button></form></section>`}
+function render(){const y=ref.getFullYear(),mo=ref.getMonth(),m=$('#m'),a=document.activeElement,f=a&&a.form?[a.form.dataset.k,a.name]:null,rol={};
+m.querySelectorAll('[data-s]').forEach(u=>rol[u.dataset.s]=[u.scrollLeft,u.scrollTop]);const mx=m.scrollLeft;
+$('#h').textContent=view=='Hábitos'||view=='Backup'?view:'Planner '+view;$('.bar').hidden=view=='Backup';
+$('#nav').innerHTML=['Diário','Semanal','Mensal','Anual'].map(v=>`<button class="${v==view?'on':''}" data-v="${v}">${v}</button>`).join('');
+let sub='',h='',cls='';
+if(view=='Diário'){sub=ref.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});cls='diario';h=caixa('d:'+ymd(ref),'Atividades')}
+if(view=='Semanal'){const s=seg(ref);sub='semana '+String(semNum(ref)).padStart(2,'0');cls='semana';h=S.map((n,x)=>{const d=new Date(s);d.setDate(d.getDate()+x);return caixa('d:'+ymd(d),`<button data-d="${ymd(d)}">${n}<br><small>${d.getDate()}/${d.getMonth()+1}</small></button>`,ymd(d)==hoje?'hoje':'')}).join('')}
+if(view=='Mensal'){sub=M[mo]+' '+y;let c=S.map(n=>`<b>${n.slice(0,3)}</b>`).join('')+'<span></span>'.repeat((new Date(y,mo,1).getDay()+6)%7);
+for(let n=1;n<=new Date(y,mo+1,0).getDate();n++){const k=ymd(new Date(y,mo,n));c+=`<button class="dia ${k==hoje?'hoje':''}" data-d="${k}">${n}${lista('d:'+k).filter(([,i])=>i.k!='r').map(([,i])=>`<small class="${i.ok?'ok':''}">${esc(i.t)}</small>`).join('')}</button>`}
+h=`<div style="display:grid" class="cal">${c}</div>`+caixa('m:'+ymd(ref).slice(0,7),'Metas do mês')}
+if(view=='Anual'){sub=y;cls='ano';h=M.map((n,x)=>{const k=ymd(new Date(y,x,1)).slice(0,7);return caixa('m:'+k,n,hoje.startsWith(k)?'hoje':'')}).join('')}
+if(view=='Hábitos'){sub='semana '+String(semNum(ref)).padStart(2,'0');cls='hab';h=habitos()}
+if(view=='Backup'){cls='hab';h=backup()}
+const dt=$('#dt'),sl=$('#sel');dt.hidden=view!='Diário';dt.value=ymd(ref);sl.hidden=view=='Diário'||view=='Backup';
+const op=[];if(view=='Anual')for(let a=y-3;a<=y+10;a++)op.push([a+'-01-01',a]);
+if(view=='Mensal')for(let a=y-1;a<=y+2;a++)M.forEach((n,x)=>op.push([ymd(new Date(a,x,1)),n+' '+a]));
+if(view=='Semanal'||view=='Hábitos')for(let d=seg(new Date(y-1,0,4));d<new Date(y+2,0,1);d.setDate(d.getDate()+7))op.push([ymd(d),'Semana '+semNum(d)+' ('+d.toLocaleDateString('pt-BR')+')']);
+const oh=op.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');if(sl.dataset.o!=oh){sl.dataset.o=oh;sl.innerHTML=oh}
+sl.value=view=='Anual'?y+'-01-01':view=='Mensal'?ymd(new Date(y,mo,1)):ymd(seg(ref));
+$('#sub').textContent=sub?sub+' ▾':'';m.className=cls;m.innerHTML=h;m.scrollLeft=mx;
+m.querySelectorAll('[data-s]').forEach(u=>{const p=rol[u.dataset.s];if(p){u.scrollLeft=p[0];u.scrollTop=p[1]}});
+if(f){const e=m.querySelector(`form[data-k="${f[0]}"] [name="${f[1]}"]`);if(e)e.focus()}}
+function salvar(id,v){if(v)itens[id]=v;else delete itens[id];
+if(col){const d=col.doc(id);(v?d.set(v):d.delete()).catch(()=>$('#aviso').textContent='Não consegui salvar. Confira a internet e recarregue.')}else ls('planner',JSON.stringify(itens));render()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id!='mais')$('#menu').hidden=true;if(!b)return;const d=b.dataset;
+if(b.id=='mais')$('#menu').hidden=!$('#menu').hidden;
+if(d.menu){view=d.menu;msg='';render()}
+if(d.tab){tab=d.tab;render()}
+if(d.hab&&itens[d.hab]){const i=itens[d.hab],f=i.feitos||[];salvar(d.hab,{...i,feitos:f.includes(d.dia)?f.filter(x=>x!=d.dia):[...f,d.dia]})}
+if(b.id=='bx')dl.save({filename:'planner-backup-'+hoje+'.json',data:copia()}).catch(()=>{msg='O backup não foi baixado.';render()});
+if(d.v){view=d.v;render()}
+if(d.d){ref=new Date(d.d+'T12:00');view='Diário';render()}
+if(d.go!==undefined){const n=+d.go,y=ref.getFullYear(),mo=ref.getMonth(),dd=ref.getDate();
+ref=!n?new Date():view=='Diário'?new Date(y,mo,dd+n):view=='Semanal'||view=='Hábitos'?new Date(y,mo,dd+7*n):view=='Mensal'?new Date(y,mo+n,1):new Date(y+n,0,1);render()}
+if(d.del){if(apagar==d.del){apagar=null;salvar(d.del)}else{apagar=d.del;render()}}
+if(d.ed&&itens[d.ed]){const i=itens[d.ed];edit=d.ed+'|'+d.k;draft.edit={h:i.h||'',t:i.t,rep:i.rep||'',cat:i.cat||''};render();$('.ed .t')?.focus()}
+if(d.cancel!==undefined){edit=null;delete draft.edit;render()}
+if(b.id=='est')$('#cfg').classList.toggle('on')});
+$('#sel').addEventListener('change',e=>{ref=new Date(e.target.value+'T12:00');render()});
+$('#dt').addEventListener('change',e=>{const v=e.target.value;if(v>'1999'){ref=new Date(v+'T12:00');render()}});
+$('#m').addEventListener('change',e=>{if(e.target.id=='imp'){const f=e.target.files[0];if(f&&pronto)restaurar(f);return}
+const {id,k}=e.target.dataset;if(!id||!itens[id])return;const i={...itens[id]},on=e.target.checked;
+if(i.k=='r'){i.feitos=(i.feitos||[]).filter(x=>x!=k.slice(2));if(on)i.feitos.push(k.slice(2))}else i.ok=on;salvar(id,i)});
+$('#m').addEventListener('input',e=>{const f=e.target.form;if(f)draft[f.dataset.k]=Object.fromEntries(new FormData(f))});
+$('#m').addEventListener('submit',e=>{e.preventDefault();if(!pronto)return;const k=e.target.dataset.k,v=Object.fromEntries(new FormData(e.target));if(!v.t.trim())return;
+if(k=='edit'){const [id,dk]=edit.split('|'),old=itens[id];edit=null;delete draft.edit;if(!old){render();return}
+const n={...old,t:v.t.trim(),h:v.h||'',cat:v.cat||''};
+if(dk[0]=='d'){const dia=dk.slice(2),fez=feito(old,dk);
+if(v.rep){if(old.k!='r'){n.k='r';n.de=dia;n.feitos=fez?[dia]:[];delete n.ok}n.rep=v.rep}
+else if(old.k=='r'){n.k=dk;n.ok=fez;delete n.rep;delete n.de;delete n.feitos}}
+salvar(id,n);return}
+const i={k,t:v.t.trim(),h:v.h||'',c:Date.now()};if(v.cat)i.cat=v.cat;if(k=='hab')i.feitos=[];if(v.rep){i.k='r';i.rep=v.rep;i.de=k.slice(2);i.feitos=[]}
+delete draft[k];e.target.reset();salvar('i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),i)});
+function estilo(){const c=$('#cor').value.split(','),f=$('#fonte').value.split('|'),r=document.documentElement.style;
+['--bg','--card','--ink','--box'].forEach((n,x)=>r.setProperty(n,c[x]));r.setProperty('--tf',f[0]);r.setProperty('--f',f[1])}
+['cor','fonte'].forEach(n=>{const s=$('#'+n),v=ls(n);if(v)s.value=v;else if(n=='cor'&&matchMedia('(prefers-color-scheme: dark)').matches)s.selectedIndex=4;s.onchange=()=>{ls(n,s.value);estilo()}});
+estilo();render();
+function virada(){const n=ymd(new Date());if(n!=hoje){if(ymd(ref)==hoje)ref=new Date();hoje=n;render()}}
+setInterval(virada,30000);document.addEventListener('visibilitychange',virada);
+const falha=()=>$('#aviso').textContent='Não consegui salvar. Confira as regras do banco de dados.';
+dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}};
+let parar=null;
+onAuthStateChanged(auth,u=>{if(parar)parar();parar=null;col=null;itens={};pronto=false;edit=null;draft={};
+$('#login').hidden=!!u;$('#entrar').hidden=!!u;$('#lm').textContent='';if(!u){render();return}
+const base=collection(banco,'users',u.uid,'itens');
+col={doc:id=>({set:v=>setDoc(doc(base,id),v),delete:()=>deleteDoc(doc(base,id))})};
+$('#aviso').textContent='Carregando…';
+parar=onSnapshot(base,{includeMetadataChanges:true},q=>{itens={};q.docs.forEach(d=>itens[d.id]=d.data());pronto=true;
+$('#aviso').textContent=q.metadata.hasPendingWrites?'Aguardando internet para sincronizar…':'';render()},()=>$('#aviso').textContent='Sem acesso aos dados. Confira se o Firestore foi criado e as regras publicadas.')});
+$('#entrar').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$('#lm').textContent='Não consegui entrar ('+e.code+').');
+$('#sair').onclick=()=>signOut(auth);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
